@@ -55,9 +55,9 @@ flowchart TD
 | | Protected (`FSOC + DECT NR+`) | Unprotected (`Standard 2.4 GHz Funk`) |
 |---|---|---|
 | Line of sight | A blocked 1550 nm laser (confirmed via 3 s hysteresis) switches to a 1.9 GHz DECT NR+ hop through the building | Standard 2.4 GHz Funk drops behind 3D concrete buildings (`LoS Blocked · Funk Lost`) |
-| Jamming (LoS clear) | **FSOC 1550 nm laser is 100% immune (`0%` loss)** to RF jamming as long as 3D LoS is clear | 2.4 GHz Funk collapses (`Funk Jammed · RIP`) |
-| Jamming + NLOS (`>150 m` Outer Zone) | DECT NR+ survives via FHSS/DSSS ($1/r^2$ inverse-square law), triggers **`QoS EMERGENCY MODE`**: Video `0%`, `+40 ms` latency, **`12 kbps` C2 locked** (`ONLINE · Degraded`) | Total link loss |
-| Jamming Core (`<150 m`) + NLOS Shadow | **Honest Double-Fail → `ISOLATED • AUTONOMOUS POP-UP (INS/VIO)`**: after `1.5 s`, the drone climbs vertically (`50 m → 125 m` in `~3.2 s`) until it clears the `95 m` roof and locks FSOC Laser onto High-Altitude Relays (`DR-01` / `DR-02` at `120 m`) | Total link loss; drone remains stranded |
+| Jamming (LoS clear) | **FSOC 1550 nm laser is not affected** by RF jamming as long as 3D LoS is clear (small residual optical loss) | 2.4 GHz Funk collapses (`Funk Jammed · RIP`) |
+| Jamming + NLOS (`>150 m` Outer Zone) | DECT NR+ survives at low rate via link adaptation ($1/r^2$ inverse-square law), triggers **`QoS EMERGENCY MODE`**: Video `0%`, `+40 ms` latency, **`12 kbps` C2 locked** (`ONLINE · Degraded`) | Total link loss |
+| Jamming Core (`<150 m`) + NLOS Shadow | **Honest Double-Fail → `ISOLATED • AUTONOMOUS POP-UP (INS/VIO)`**: after `1.5 s`, the drone climbs vertically (`50 m → 120 m` in `~3.2 s`) until it clears the `95 m` roof and locks FSOC Laser onto High-Altitude Relays (`DR-01` / `DR-02` at `120 m`) | Total link loss; drone remains stranded |
 | Position | GNSS is rejected once it disagrees with INS/VIO by 60 m. The airframe stays on the real track | The autopilot flies the fake fix |
 | Routing | Broken routes are rebuilt via Dijkstra or High-Altitude Relays (`120 m`). Cut-off groups outside the `<150 m` core get a DECT bridge | The drone waits for the static direct link to return |
 | Traffic | Strict priority: C2 (`12 kbps`, 3× ARQ), telemetry, inter-drone, then video | Best-effort shared pipe; video competes with C2 |
@@ -329,8 +329,8 @@ AirShield.getState();
 | Camera | zoom 14.35, pitch 60°, bearing −18°, Dortmund center |
 | Occluders | Realistic Dortmund heights: RWE Tower (`100 m`), Dortmunder U-Tower (`95 m`), Westfalentower (`86 m`), Sparkasse (`78 m`), Ellipson (`76 m`), Hbf Tower (`74 m`), plus typical urban blocks (`22–28 m`) |
 | 3D LoS Hysteresis | `3000 ms` (`3 s` debounce on building edges) |
-| Jam zone ($1/r^2$) | `51.5132° N, 7.4545° E`, outer radius `620 m` (DECT NR+ FHSS/DSSS `QoS EMERGENCY MODE` `>150 m`), inner core `<150 m` (total RF blackout) |
-| Autonomous Pop-Up | Triggered after `1.5 s` in `ISOLATED` (`<150 m` jam core + NLOS shadow): `INS/VIO` vertical climb `50 m → 125 m` (`>95 m` roof clearance in `~3.2 s`) |
+| Jam zone ($1/r^2$) | `51.5132° N, 7.4545° E`, outer radius `620 m` (DECT NR+ low-rate `QoS EMERGENCY MODE` `>150 m`), inner core `<150 m` (total RF blackout) |
+| Autonomous Pop-Up | Triggered after `1.5 s` in `ISOLATED` (`<150 m` jam core + NLOS shadow): `INS/VIO` vertical climb `50 m → 120 m` (`>95 m` roof clearance in `~3.2 s`) |
 | GNSS lost | jam strength above 0.55 (`INS/VIO` dead-reckoning with zero RF/GPS) |
 | Spoof radius | 1.5× the jam zone, drift ~7 m/s |
 | GNSS rejected | offset greater than 60 m against INS |

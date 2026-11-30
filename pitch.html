@@ -336,7 +336,7 @@
   </section>
 
   <!-- 3 · OUR SHIFT TO OPTICAL + 3D GEOMETRY -->
-  <section class="slide" data-notes="<ul><li><b>Why Optical Laser?:</b> Move primary link to <span class='g'>1550 nm FSOC Laser</span> → narrow beam of light (not radio), so ground RF jammers cannot jam it (0% loss)!</li><li><b>New Challenge (3D City):</b> Dortmund blocks = 22–28 m, <b>U-Tower = 95 m</b> → when DR-03 flies at 50 m behind the U-Tower, the building blocks the laser!</li><li><b>Our Solution:</b> Place <b>2 High-Altitude Relay Drones (DR-01 &amp; DR-02) at 120 m</b> (above every roof) + pair laser with <span class='o'>1.9 GHz DECT NR+</span> backup radio.</li></ul>">
+  <section class="slide" data-notes="<ul><li><b>Why Optical Laser?:</b> Move primary link to <span class='g'>1550 nm FSOC Laser</span> → narrow beam of light (not radio), so ground RF jammers cannot jam it (unaffected)!</li><li><b>New Challenge (3D City):</b> Dortmund blocks = 22–28 m, <b>U-Tower = 95 m</b> → when DR-03 flies at 50 m behind the U-Tower, the building blocks the laser!</li><li><b>Our Solution:</b> Place <b>2 High-Altitude Relay Drones (DR-01 &amp; DR-02) at 120 m</b> (above every roof) + pair laser with <span class='o'>1.9 GHz DECT NR+</span> backup radio.</li></ul>">
     <div class="eyebrow">Our answer · Move off jammed RF</div>
     <div class="title">Optical lasers beat the jammer. <span class="dim">Now the city is the obstacle.</span></div>
     <div class="split">
@@ -384,7 +384,7 @@
   </section>
 
   <!-- 4 · TWO LINKS + SWAP & BNETZA -->
-  <section class="slide" data-notes="<ul><li><span class='g'>1) Green FSOC Laser (1550 nm):</span> <b>1 Gbps · 2 ms</b> when sky is clear → carries HD video + C2 + telemetry. <b>100% immune to RF jamming!</b></li><li><em>What-If Building or Dense Fog blocks Laser?:</em> Switches to <span class='o'>2) Orange DECT NR+ (1.9 GHz)</span> → innovative license-exempt EU mesh radio (<b>0 SIM cards, 0 cell towers</b>), bends around buildings &amp; <b>100% immune to fog!</b></li><li><em>What-If Opposite (Jammer attacks Radio)?:</em> Any drone with clear Line-of-Sight stays 100% immune on the green laser! (225 g pod · HMAC-SHA256).</li></ul>">
+  <section class="slide" data-notes="<ul><li><span class='g'>1) Green FSOC Laser (1550 nm):</span> <b>1 Gbps · 2 ms</b> when sky is clear → carries HD video + C2 + telemetry. <b>Not affected by RF jammers</b> (light, not radio), but needs line of sight and clear air.</li><li><em>What-If Building or Dense Fog blocks Laser?:</em> Switches to <span class='o'>2) Orange DECT NR+ (1.9 GHz)</span> → innovative license-exempt EU mesh radio (<b>0 SIM cards, 0 cell towers</b>), bends around buildings &amp; <b>100% immune to fog!</b></li><li><em>What-If Opposite (Jammer attacks Radio)?:</em> Any drone with clear Line-of-Sight stays 100% immune on the green laser! (225 g pod · HMAC-SHA256).</li></ul>">
     <div class="eyebrow">Hybrid mesh · Hardware &amp; regulatory feasibility</div>
     <div class="title">Two off-grid links per drone.</div>
     <div class="duo">
@@ -393,24 +393,24 @@
         <h3>FSOC Laser <span class="c-sub" style="font-weight:400">1550 nm</span></h3>
         <dl class="spec">
           <dt>Throughput / Lat</dt><dd>up to 1 Gbps · 2 ms</dd>
-          <dt>RF jamming</dt><dd class="c-fsoc">immune · 0 % loss</dd>
+          <dt>RF jamming</dt><dd class="c-fsoc">not affected (light, not radio)</dd>
           <dt>Weather (Fog)</dt><dd class="c-dect">Mie scattering (&gt;60 dB/km → 520 m max)</dd>
           <dt>Needs</dt><dd>clear 3D line of sight</dd>
         </dl>
       </div>
       <div>
-        <div class="band c-dect">Fallback · Radio (ETSI EN 301 406-2 · BNetzA Exempt)</div>
+        <div class="band c-dect">Fallback · Radio (ETSI EN 301 406-2 · licence-exempt band)</div>
         <h3>DECT NR+ <span class="c-sub" style="font-weight:400">1.9 GHz</span></h3>
         <dl class="spec">
           <dt>Throughput / Lat</dt><dd>4.8 Mbps · 14–18 ms</dd>
-          <dt>RF jamming</dt><dd class="c-dect">survives by TDMA/FDMA hopping</dd>
+          <dt>RF jamming</dt><dd class="c-dect">degrades to robust low rate; strong jammers win</dd>
           <dt>Weather (Fog)</dt><dd class="c-fsoc">0 dB attenuation · 100 % weather-immune</dd>
           <dt>Needs</dt><dd>nothing — diffracts around buildings</dd>
         </dl>
       </div>
     </div>
     <div class="swap-bar">
-      <span>POD SWaP: <b>225 g · 9.7 W</b> (155 g MEMS Gimbal + 70 g Nordic nRF9151)</span>
+      <span>POD SWaP TARGET: <b>225 g · 9.7 W</b> (155 g MEMS Gimbal + 70 g Nordic nRF9151)</span>
       <span>CRYPTO: <b>HMAC-SHA256 + Replay Counter</b></span>
       <span>SPECTRUM: <b>0 % Cellular · 0 % Aviation VHF</b></span>
     </div>
@@ -467,7 +467,7 @@
   </section>
 
   <!-- 6 · POP-UP -->
-  <section class="slide" style="--glow: rgba(167,139,250,0.10)" data-notes="<ul><li><em>What-If BOTH Laser &amp; Radio fail in the Purple Circle?:</em> Drone solves it physically — <b>it climbs!</b></li><li><b>0.0s → 1.5s:</b> DR-03 is isolated behind the 95 m U-Tower → switches to onboard <b>INS/VIO</b> (internal movement &amp; camera sensor — needs 0 GPS, 0 radio).</li><li><b>&gt;95 m → 3.2s:</b> Climbs straight up (50 m → 125 m), peeks over the U-Tower roof, catches clear Line-of-Sight to <b>Relay DR-01 (120 m)</b> → <span class='g'>FSOC Laser snaps back in 3.2s!</span></li></ul>">
+  <section class="slide" style="--glow: rgba(167,139,250,0.10)" data-notes="<ul><li><em>What-If BOTH Laser &amp; Radio fail in the Purple Circle?:</em> Drone solves it physically — <b>it climbs!</b></li><li><b>0.0s → 1.5s:</b> DR-03 is isolated behind the 95 m U-Tower → switches to onboard <b>INS/VIO</b> (internal movement &amp; camera sensor — needs 0 GPS, 0 radio).</li><li><b>&gt;95 m → 3.2s:</b> Climbs straight up (50 m → 120 m, the altitude limit), peeks over the U-Tower roof, catches clear Line-of-Sight to <b>Relay DR-01 (120 m)</b> → <span class='g'>FSOC Laser snaps back in 3.2s!</span></li></ul>">
     <div class="eyebrow" style="color:var(--pop)">Autonomous recovery</div>
     <div class="title">When every radio fails, <span class="c-pop">climb.</span></div>
     <div class="figure" style="margin-top:20px">
@@ -493,7 +493,7 @@
         <circle cx="830" cy="310" r="10" fill="#F5F5F7" opacity=".45"/>
         <text x="860" y="316" fill="#9A9AA3" font-size="19">50 m · isolated</text>
         <circle cx="830" cy="60" r="11" fill="#F5F5F7"/><circle cx="830" cy="60" r="22" fill="none" stroke="#A78BFA" stroke-width="2.5"/>
-        <text x="860" y="52" fill="#F5F5F7" font-size="19" font-weight="600">125 m</text>
+        <text x="860" y="52" fill="#F5F5F7" font-size="19" font-weight="600">120 m</text>
         <text x="860" y="76" fill="#C4B5FD" font-size="16" font-family="JetBrains Mono">INS/VIO · no GPS · no RF</text>
         <!-- relay link -->
         <circle cx="1450" cy="88" r="11" fill="#F5F5F7"/><circle cx="1450" cy="88" r="22" fill="none" stroke="#10B981" stroke-width="2.5"/>
@@ -511,13 +511,13 @@
   </section>
 
   <!-- 9 · RESULTS & R&D ROADMAP -->
-  <section class="slide" data-notes="<ul><li><b>3 Key Scorecards:</b> <span class='g'>10/10 Drones Reachable</span> (jamming + node loss + fog) · <span class='p'>3.2s Recovery</span> (Pop-Up) · <b>225 g Pod</b> (MAVLink 2 / Ethernet).</li><li><b>12-Month Morpheus Roadmap:</b> M1–3 COTS DECT NR+ &amp; HMAC-SHA256 bench → M4–8 225 g hybrid pod on 2 relays + 1 canyon drone → M9–12 10-drone BVLOS trial (Klinikum Mitte ↔ Westfalenhallen).</li></ul>">
-    <div class="eyebrow">Results · Integration &amp; F&amp;E Roadmap</div>
+  <section class="slide" data-notes="<ul><li><b>3 Key Scorecards (simulation, to be validated in field tests):</b> <span class='g'>10/10 Drones Reachable</span> (jamming + node loss + fog) · <span class='p'>3.2s Recovery</span> (Pop-Up) · <b>225 g Pod</b> (MAVLink 2 / Ethernet).</li><li><b>12-Month Morpheus Roadmap:</b> M1–3 COTS DECT NR+ &amp; HMAC-SHA256 bench → M4–8 225 g hybrid pod on 2 relays + 1 canyon drone → M9–12 10-drone BVLOS trial (Klinikum Mitte ↔ Westfalenhallen).</li></ul>">
+    <div class="eyebrow">Simulation results · Integration &amp; F&amp;E Roadmap</div>
     <div class="title">What it adds up to.</div>
     <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
       <div class="kpi b"><div class="k c-fsoc">10<small>/10</small></div><div class="v">Drones reachable</div><div class="d">Under jamming, node loss &amp; dense fog.</div></div>
       <div class="kpi b"><div class="k c-pop">3.2<small>s</small></div><div class="v">Worst-case recovery</div><div class="d">Double-fail healed by INS/VIO pop-up.</div></div>
-      <div class="kpi b"><div class="k">225<small>g</small></div><div class="v">Hardware-agnostic pod</div><div class="d">MAVLink 2 / Ethernet into Morpheus Leitstand.</div></div>
+      <div class="kpi b"><div class="k">225<small>g</small></div><div class="v">Target pod weight</div><div class="d">Estimate · MAVLink 2 / Ethernet into Morpheus Leitstand.</div></div>
     </div>
     <div class="roadmap b">
       <div class="rm-step">
@@ -598,13 +598,13 @@
   </section>
 
   <!-- 11 · LIVE DEMO -->
-  <section class="slide s-demo" data-notes="<ul><li><b>Left-to-Right Demo Flow (Click Green Button → index.html):</b></li><li><b>1) Left + Center:</b> Show 10 drones → press <b>[J] Jamming</b> &amp; <b>[W] Dense Fog</b> → outer ring sheds video to 0% (C2 100%); inner purple core (<b>DR-03</b>) climbs 50→125 m (<b>POP-UP</b>) in 3.2s!</li><li><b>2) GPS Spoofing:</b> press <b>[G]</b> → INS/VIO cross-check rejects the fake fix; drones stay on their real orbit.</li></ul>">
+  <section class="slide s-demo" data-notes="<ul><li><b>Left-to-Right Demo Flow (Click Green Button → index.html):</b></li><li><b>1) Left + Center:</b> Show 10 drones → press <b>[J] Jamming</b> &amp; <b>[W] Dense Fog</b> → outer ring sheds video to 0% (C2 100%); inner purple core (<b>DR-03</b>) climbs 50→120 m (<b>POP-UP</b>) in 3.2s!</li><li><b>2) GPS Spoofing:</b> press <b>[G]</b> → INS/VIO cross-check rejects the fake fix; drones stay on their real orbit.</li></ul>">
     <div class="eyebrow">Live demo</div>
     <div class="title" style="font-size:120px">Let's break it. <span class="c-fsoc">Live.</span></div>
     <a class="launch" href="index.html">Open mission control <span>→ index.html</span></a>
     <div class="steps">
       <div class="st"><div class="n">01</div><h4>2.4 GHz vs Hybrid</h4><p><span class="key">P</span><span class="key">J</span> Baseline collapses under jamming; hybrid holds 10/10.</p></div>
-      <div class="st"><div class="n">02</div><h4>QoS &amp; Pop-Up</h4><p><span class="key">J</span> DR-07 pauses video (12 kbps C2); DR-03 climbs 50→125 m in 3.2 s.</p></div>
+      <div class="st"><div class="n">02</div><h4>QoS &amp; Pop-Up</h4><p><span class="key">J</span> DR-07 pauses video (12 kbps C2); DR-03 climbs 50→120 m (altitude limit) in ~3.2 s.</p></div>
       <div class="st"><div class="n">03</div><h4>Dense fog physics</h4><p><span class="key">W</span> &gt;60 dB/km Mie scattering cuts long lasers; DECT NR+ holds 100 %.</p></div>
       <div class="st"><div class="n">04</div><h4>Drone inspector</h4><p>Click any drone for live 3D camera + CAD pod.</p></div>
     </div>
@@ -894,9 +894,9 @@
     const c = t % 10;
     let phase;
     if (c < 2.5) { pop.z = 50; phase = 'iso'; }
-    else if (c < 5.6) { pop.z = 50 + 75 * ease((c - 2.5) / 3.1); phase = 'climb'; }
-    else if (c < 8.6) { pop.z = 125; phase = 'up'; }
-    else { pop.z = 125 - 75 * ease((c - 8.6) / 1.4); phase = 'down'; }
+    else if (c < 5.6) { pop.z = 50 + 70 * ease((c - 2.5) / 3.1); phase = 'climb'; }
+    else if (c < 8.6) { pop.z = 120; phase = 'up'; }
+    else { pop.z = 120 - 70 * ease((c - 8.6) / 1.4); phase = 'down'; }
 
     drawGround();
     drawJammer(t);

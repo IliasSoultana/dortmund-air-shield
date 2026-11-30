@@ -589,7 +589,7 @@ const CFG = {
   DEMAND_KBPS: { c2: 12.0, telemetry: 30.0, inter: 45.0, video: 3500 },
   LOS_HYSTERESIS_MS: 3000,   // 3-second hysteresis timer so links never flicker on building edges
   POPUP_TRIGGER_MS: 1500,    // 1.5s in ISOLATED triggers Autonomous Vertical Pop-Up (INS/VIO)
-  POPUP_TARGET_ALT: 125,     // m AGL target altitude for vertical pop-up maneuver
+  POPUP_TARGET_ALT: 120,     // m AGL target altitude for vertical pop-up maneuver
   ROOF_CLEAR_ALT: 95,        // m AGL building roof clearance for U-Tower LoS to 120m relays
   NET_TICK_MS: 200,
   HISTORY: 120,              // samples (every 500 ms -> 60 s)
@@ -803,7 +803,7 @@ class Drone {
     this.popUpActive = false;         // Autonomous Vertical Pop-Up (INS/VIO) active
     this.popUpStartedAt = 0;          // sim.now timestamp when pop-up began
     this.isolatedSince = 0;           // sim.now timestamp when node entered ISOLATED
-    this.popUpHoldUntil = 0;          // keep 125m pop-up altitude for a short window after healing
+    this.popUpHoldUntil = 0;          // keep 120m pop-up altitude for a short window after healing
     this.band = 'FSOC';               // FSOC | DECT | FUNK | NONE
     this.nlosReason = null;           // obstacle name if LoS is blocked by 3D building
     this.route = null;                // [self, ..., 'HQ']
@@ -861,15 +861,15 @@ class Drone {
       if (!this.popUpActive && now - this.isolatedSince >= CFG.POPUP_TRIGGER_MS) {
         this.popUpActive = true;
         this.popUpStartedAt = now;
-        sim.logger.crit(`${this.id} ISOLATED >1.5s (Laser blocked + DECT NR+ jammed <150m) → AUTONOMOUS VERTICAL POP-UP (INS/VIO) engaged! Climbing ${this.alt.toFixed(0)}m → 125m`);
+        sim.logger.crit(`${this.id} ISOLATED >1.5s (Laser blocked + DECT NR+ jammed <150m) → AUTONOMOUS VERTICAL POP-UP (INS/VIO) engaged! Climbing ${this.alt.toFixed(0)}m → 120m (altitude limit)`);
       }
     } else if (this.routeState === 'OK') {
       this.isolatedSince = 0;
     }
 
     if (this.popUpActive) {
-      // Smoothly climb from ~50m up to 125m over ~3.2–3.5 seconds of wall-clock time (~22 m/s vertical climb rate)
-      const climbRate = 22.5; // m per real second -> 45m (50m->95m roof) in 2.0s, 75m (50m->125m) in 3.3s
+      // Smoothly climb from ~50m up to 120m over ~3.1 seconds of wall-clock time (~22 m/s vertical climb rate)
+      const climbRate = 22.5; // m per real second -> 45m (50m->95m roof) in 2.0s, 70m (50m->120m) in 3.1s
       this.alt = Math.min(CFG.POPUP_TARGET_ALT, this.alt + climbRate * realDt);
       if (this.routeState === 'OK' && this.alt >= CFG.POPUP_TARGET_ALT - 1.5) {
         this.popUpActive = false;
@@ -942,8 +942,8 @@ class ThreatEnvironment {
     return Math.hypot(x - this.zone.x, y - this.zone.y);
   }
   // Realistic 1/r^2 inverse-square RF jammer power model:
-  // - Inner Jamming Core (d < 150m): J/S overwhelms even DECT NR+ spread-spectrum (jamFactor >= 0.85 -> 1.0)
-  // - Outer/Mid Jamming Zone (150m <= d <= 620m): 1/r^2 attenuation (jamFactor 0.18 .. 0.78), DECT NR+ survives via FHSS/DSSS in QoS EMERGENCY MODE
+  // - Inner Jamming Core (d < 150m): J/S overwhelms even DECT NR+ at its most robust modulation (jamFactor >= 0.85 -> 1.0)
+  // - Outer/Mid Jamming Zone (150m <= d <= 620m): 1/r^2 attenuation (jamFactor 0.18 .. 0.78), DECT NR+ survives at low rate (robust modulation/coding) in QoS EMERGENCY MODE
   // - Outside Jamming Zone (d > 680m): 0
   jamFactorAt(x, y) {
     if (!this.jamming) return 0;
@@ -1020,9 +1020,9 @@ class MeshNetwork {
   makeLink(a, b, band, q, jam = 0, hit = null, jamDist = 9999) {
     let latency, loss, cap;
     if (band === 'FSOC') {
-      // 1) LASER IMMUNITY: FSOC 1550nm Optical Laser has 0% packet loss and 100% immunity inside RF Jamming as long as 3D LoS is clear!
+      // 1) FSOC 1550nm optical link is not affected by RF jammers as long as 3D LoS is clear (small residual loss from pointing jitter/turbulence)
       latency = 1.5 + 6.5 * Math.pow(1 - q, 1.5);
-      loss = 0; // 0% packet loss (optical 1550nm laser is 100% immune to RF jamming)
+      loss = 0.001 + 0.008 * Math.pow(1 - q, 2); // residual optical loss, independent of RF jamming
       cap = CFG.FSOC_CAP_KBPS * q;
     } else if (band === 'FUNK') {
       // Standard 2.4 GHz Funk (unprotected baseline RF): vulnerable to RF jamming & urban multipath
@@ -1030,8 +1030,8 @@ class MeshNetwork {
       loss = 0.015 + 0.14 * (1 - q) + 0.85 * jam;
       cap = 22000 * q * Math.max(0.05, 1 - 0.92 * jam);
     } else {
-      // 2) DECT NR+ (1.9 GHz) Under Jamming (Shannon-Hartley C = B * log2(1 + SINR) & FHSS/DSSS):
-      // In Outer/Mid Jamming Zone (>150m from jammer center), DECT NR+ survives via Frequency Hopping & Spread Spectrum,
+      // 2) DECT NR+ (1.9 GHz) Under Jamming (Shannon-Hartley C = B * log2(1 + SINR) & link adaptation):
+      // In Outer/Mid Jamming Zone (>150m from jammer center), DECT NR+ survives by link adaptation (lower-order modulation, stronger coding),
       // but SNR drops: +40ms link latency, Video shed to 0%, and 12 kbps C2 link maintained (QoS EMERGENCY MODE).
       const inOuterJam = jam > 0.12 && jamDist >= (CFG.ZONE.innerCoreRadius || 150);
       latency = 18 + 30 * (1 - q) + (inOuterJam ? 40 : 12 * jam);
@@ -1126,7 +1126,7 @@ class MeshNetwork {
             const k = linkKey(a.id, b.id);
             if (!dectAdded.has(k) && d < CFG.DECT_RANGE) {
               dectAdded.add(k);
-              // 2) Outer/Mid Jamming Zone (>150m): DECT NR+ survives via FHSS/DSSS with reduced SNR & +40ms latency
+              // 2) Outer/Mid Jamming Zone (>150m): DECT NR+ survives at low rate with reduced SNR & +40ms latency
               const qDect = (1 - Math.pow(d / CFG.DECT_RANGE, 1.8)) * (1 - 0.55 * jam);
               links.push(this.makeLink(a, b, 'DECT', clamp(qDect, 0.12, 1), jam, hit, minJamDist));
             }
@@ -1134,7 +1134,7 @@ class MeshNetwork {
           continue;
         }
 
-        // Clear 3D Line-of-Sight: FSOC 1550nm optical laser has 0% packet loss and 100% immunity to RF jamming!
+        // Clear 3D Line-of-Sight: FSOC 1550nm optical link is not affected by RF jamming
         let q = 1 - Math.pow(d / fsocRange, 2.6);
         if (q < 0.12) {
           if (fog) { if (a.id !== 'HQ') fogLost.add(a.id); if (b.id !== 'HQ') fogLost.add(b.id); }
@@ -1421,7 +1421,7 @@ class TrafficEngine {
         } else if (c.key === 'video') {
           if (d.band !== 'FSOC') want = nominal * 0.35; // DECT NR+ throttles HD video to preserve C2/telemetry
           else if (sim.rth) want = nominal * 0.25;
-          // Note: FSOC Laser (1550nm) is 100% immune to RF jamming -> 100% Video & 0% loss when LoS is clear!
+          // Note: FSOC Laser (1550nm) is not affected by RF jamming -> full video when LoS is clear
         }
         const alloc = Math.min(want, avail); avail -= alloc;
         const delivery = c.key === 'c2' ? 1 - (1 - d.delivery) ** 3 : d.delivery; // C2 uses ARQ (3 attempts)
@@ -1450,7 +1450,7 @@ class TrafficEngine {
         : sim.rth
           ? 'EMERGENCY · C2 FIRST'
           : env.jamming
-            ? 'FSOC IMMUNE · DECT FHSS STANDBY'
+            ? 'LASER UNAFFECTED · DECT STANDBY'
             : 'NOMINAL';
   }
 }
@@ -1551,7 +1551,7 @@ class Simulation extends Emitter {
       const why = d.nlosReason ? `3D LoS blocked by ${d.nlosReason}` : 'FSOC optical beam attenuated';
       L.warn(`${d.id} FSOC Laser link interrupted (${why} · 3s hysteresis confirmed)`);
       if (this.env.jamming && d.jamDist >= (CFG.ZONE.innerCoreRadius || 150) && d.jam > 0) {
-        L.net(`${d.id} NLOS + Outer Jamming (${d.jamDist.toFixed(0)}m > 150m) → DECT NR+ FHSS/DSSS active · QoS EMERGENCY MODE (Video 0%, +40ms, 12 kbps C2)`);
+        L.net(`${d.id} NLOS + Outer Jamming (${d.jamDist.toFixed(0)}m > 150m) → DECT NR+ robust low-rate mode · QoS EMERGENCY MODE (Video 0%, +40ms, 12 kbps C2)`);
       } else {
         L.net(`${d.id} NLOS - DECT Fallback engaged (DECT NR+ 1.9 GHz RF mesh through building)`);
       }
@@ -2137,7 +2137,7 @@ class MapRenderer extends Emitter {
       ctx.beginPath(); ctx.ellipse(sx, sy, R2, R2 * 0.62, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     }
     if (env.jamming) {
-      // Outer/Mid Jamming Zone (>150m .. 620m, 1/r^2 inverse-square law -> DECT NR+ FHSS/DSSS survives in QoS Emergency Mode)
+      // Outer/Mid Jamming Zone (>150m .. 620m, 1/r^2 inverse-square law -> DECT NR+ survives at low rate in QoS Emergency Mode)
       const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 1.2);
       g.addColorStop(0, 'rgba(239,68,68,0.28)'); g.addColorStop(0.28, 'rgba(239,68,68,0.14)'); g.addColorStop(0.7, 'rgba(239,68,68,0.06)'); g.addColorStop(1, 'rgba(239,68,68,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(sx, sy, R * 1.2, R * 1.2 * 0.62, 0, 0, Math.PI * 2); ctx.fill();
@@ -2164,7 +2164,7 @@ class MapRenderer extends Emitter {
     const label = env.jamming && env.spoofing
       ? 'JAMMING (1/r²) & SPOOFING · U-TOWER SECTOR'
       : env.jamming
-      ? 'ACTIVE RF JAMMING (1/r² · OUTER >150m FHSS · CORE <150m)'
+      ? 'ACTIVE RF JAMMING (1/r² · OUTER >150m DEGRADED · CORE <150m)'
       : 'GNSS SPOOFING · U-TOWER SECTOR';
     ctx.font = '700 9.5px Inter, -apple-system, sans-serif';
     ctx.fillStyle = env.jamming ? '#FCA5A5' : '#FDE68A';
@@ -2619,7 +2619,7 @@ class MapRenderer extends Emitter {
     if (off) return { mode: 'shed', cls: 'shed', rate: 'Offline · 0 kbps', title: 'Node Offline', sub: 'Watchdog reboot in progress' };
     if (isPopUp) return {
       mode: 'shed', cls: 'popup', rate: 'INS/VIO · 0 kbps RF', title: 'Video Stream Paused (0%)',
-      sub: d.popUpActive ? `Autonomous INS/VIO climb · ${d.alt.toFixed(0)} → 125 m` : 'Isolated · autonomous INS/VIO navigation',
+      sub: d.popUpActive ? `Autonomous INS/VIO climb · ${d.alt.toFixed(0)} → 120 m` : 'Isolated · autonomous INS/VIO navigation',
     };
     if (d.qosEmergency) return { mode: 'shed', cls: 'dect', rate: '12 kbps C2 · DECT NR+', title: 'Video Stream Paused (0%)', sub: 'Bandwidth reserved for 12 kbps C2 link' };
     if (funkLost) return { mode: 'shed', cls: 'shed', rate: '2.4 GHz · link lost', title: 'Video Link Lost', sub: '2.4 GHz jammed · no fallback link' };
@@ -3402,7 +3402,7 @@ class UI {
       }
 
       c.alt.textContent = d.popUpActive
-        ? `↑ ${d.alt.toFixed(0)} m (→125m)`
+        ? `↑ ${d.alt.toFixed(0)} m (→120m)`
         : `${d.alt.toFixed(0)} m`;
       c.spd.textContent = `${(d.speed * 3.6).toFixed(0)} km/h`;
       c.bat.textContent = `${d.battery.toFixed(0)}%`;
