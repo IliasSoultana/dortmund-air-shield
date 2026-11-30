@@ -176,7 +176,6 @@
   .node h4 { font-size: 32px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
   .node p { font-size: 22px; color: var(--sub); margin-top: 12px; line-height: 1.45; }
   .node.hl { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.06); }
-  .node.llm { border-color: rgba(167,139,250,0.5); background: rgba(167,139,250,0.06); }
   .arrow { text-align: center; font-size: 40px; color: var(--mut); }
   .divider { height: 2px; background: linear-gradient(90deg, transparent, var(--line), transparent); margin: 70px 0 0; position: relative; }
   .divider span {
@@ -420,7 +419,7 @@
 
   <!-- 5 · JAMMING PHYSICS -->
   <section class="slide" style="--glow: rgba(239,68,68,0.08)" data-notes="<ul><li><b>Why outside drones stay green:</b> Jammer power drops with distance (1/r²) → drones outside the circles keep clean lasers.</li><li><span class='g'>1) Clear Line-of-Sight:</span> <b>Laser holds (0% loss)</b> — photons ignore radio noise.</li><li><span class='o'>2) Outer Red Zone (&gt;150 m, behind building — DR-07):</span> Laser blocked → switches to <b>DECT NR+</b> &amp; triggers <b>QoS Emergency</b>: cuts heavy video (<b>99% BW → 0%</b>) so <b>C2 steering (<1% BW) stays locked at 100% (12 kbps)!</b></li><li><span class='p'>3) Inner Purple Core (&lt;150 m, behind U-Tower — DR-03):</span> Building blocks Laser <b>AND</b> jammer crushes DECT → <b>Double-Fail</b>.</li></ul>">
-    <div class="eyebrow">Layer 1 · Jamming physics</div>
+    <div class="eyebrow">Jamming physics</div>
     <div class="title">Distance decides. <span class="dim">We don't cheat it.</span></div>
     <div class="split">
       <div class="figure">
@@ -511,47 +510,13 @@
     </div>
   </section>
 
-  <!-- 7 · DETECTION -->
-  <section class="slide" style="--glow: rgba(56,189,248,0.08)" data-notes="<ul><li><em>What-If a smart attacker ramps jamming power slowly (+1.55 dB/s)?:</em> Standard detector compares to a <b>4s rolling average</b> — the average shifts down with the attack (<em>like eyes adjusting to a slowly darkening room</em>) → blind for <b>9.5s</b>!</li><li><span class='b-tag'>Contrastive Prototype Detector (0.0s):</span> Freezes a <b>healthy takeoff baseline</b> of 4 sensors (RSSI, SNR, Loss, GPS-INS offset) → catches slow ramp &amp; GPS drift at <b>0.0s</b> with <b>0 false alarms</b>!</li><li><b>Honest AI (MPI-SP insight):</b> When Jamming + GPS Spoofing hit together in an unseen pattern, it refuses to guess → flags yellow <em>UNEXPLAINED — needs label</em>.</li></ul>">
-    <div class="eyebrow" style="color:var(--sky)">Layer 2 · Threat detection</div>
-    <div class="title">Catch the slow attack <span class="c-sky">at onset.</span></div>
-    <div class="versus">
-      <div class="b"><div class="who">Threshold rules</div><div class="num c-sub">9.5<small>s</small></div></div>
-      <div class="vs b">vs</div>
-      <div class="b"><div class="who" style="color:var(--sky)">Contrastive prototypes</div><div class="num c-sky">0.0<small>s</small></div></div>
-    </div>
-    <div class="c-sub b" style="font-size:24px;margin-top:20px;font-family:var(--mono)">Ramping jammer, +1.55 dB/s · reproducible, seed 20260416</div>
-    <div class="minor">
-      <div class="b"><b>0.0 s vs 9.0 s</b>Slow GNSS spoofing drift.</div>
-      <div class="b"><b>0 false flags</b>Across nominal flight, both detectors.</div>
-      <div class="b"><b>Unexplained → learned</b>Novel attacks are flagged, not guessed. One click stores the new prototype.</div>
-    </div>
-  </section>
-
-  <!-- 8 · LLM -->
-  <section class="slide" style="--glow: rgba(167,139,250,0.08)" data-notes="<ul><li><b>Bridge:</b> Because <em>UNEXPLAINED</em> needs a label → <span class='p'>LLM Security Co-Pilot</span> steps in! (<b>Never flies the drone</b> — runs offline at HQ; live Uni LLM via 1 env var).</li><li><b>What LLM does:</b> Translates the 4D sensor jump into <b>2 plain German sentences</b>, opens a <b>CRIT ticket</b>, and prepares the <b>1-click Confirm Threat</b> button.</li><li><span class='b-tag'>Collaborative Fleet Learning &amp; Business Win:</span> 1 click on Confirm Threat → HQ broadcasts the tiny <b>4-number fingerprint to all 10 drones</b>! Approaching drones recognize it at 0.0s &amp; proactively switch to DECT backup routes (<3s recovery) → <b>cuts fleet downtime, lowers cost &amp; keeps Morpheus Logistik hospital deliveries on time!</b></li></ul>">
-    <div class="eyebrow" style="color:var(--pop)">Layer 3 · LLM co-pilot</div>
-    <div class="title">The LLM never detects. <span class="c-pop">It explains.</span></div>
-    <div class="pipe">
-      <div class="node b"><div class="lbl">Input</div><h4>4D telemetry</h4><p>RSSI · SNR · packet loss · GNSS–INS offset</p></div>
-      <div class="arrow b">→</div>
-      <div class="node hl b"><div class="lbl">Deterministic</div><h4>Rules + contrastive detector</h4><p>z-score gate, cosine match to known threats</p></div>
-      <div class="arrow b">→</div>
-      <div class="node b"><div class="lbl">Output</div><h4>Verdict</h4><p>jamming · spoofing · unexplained</p></div>
-      <div class="arrow b">→</div>
-      <div class="node llm b"><div class="lbl">LLM analyst</div><h4>Briefing, issue, actions</h4><p>German summary · LOW / MED / CRIT ticket · one-click commands</p></div>
-    </div>
-    <div class="divider b"><span>Offline deterministic by default · university LLM via one env variable</span></div>
-  </section>
-
   <!-- 9 · RESULTS & R&D ROADMAP -->
-  <section class="slide" data-notes="<ul><li><b>4 Key Scorecards:</b> <span class='g'>10/10 Drones Reachable</span> (jamming + node loss + fog) · <span class='p'>3.2s Recovery</span> (Pop-Up) · <span class='b-tag'>0.0s Detection</span> (vs 9.5s) · <b>225 g Pod</b> (MAVLink 2 / Ethernet).</li><li><b>12-Month Morpheus Roadmap:</b> M1–3 COTS DECT NR+ &amp; HMAC-SHA256 bench → M4–8 225 g hybrid pod on 2 relays + 1 canyon drone → M9–12 10-drone BVLOS trial (Klinikum Mitte ↔ Westfalenhallen).</li></ul>">
+  <section class="slide" data-notes="<ul><li><b>3 Key Scorecards:</b> <span class='g'>10/10 Drones Reachable</span> (jamming + node loss + fog) · <span class='p'>3.2s Recovery</span> (Pop-Up) · <b>225 g Pod</b> (MAVLink 2 / Ethernet).</li><li><b>12-Month Morpheus Roadmap:</b> M1–3 COTS DECT NR+ &amp; HMAC-SHA256 bench → M4–8 225 g hybrid pod on 2 relays + 1 canyon drone → M9–12 10-drone BVLOS trial (Klinikum Mitte ↔ Westfalenhallen).</li></ul>">
     <div class="eyebrow">Results · Integration &amp; F&amp;E Roadmap</div>
     <div class="title">What it adds up to.</div>
-    <div class="kpis">
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
       <div class="kpi b"><div class="k c-fsoc">10<small>/10</small></div><div class="v">Drones reachable</div><div class="d">Under jamming, node loss &amp; dense fog.</div></div>
       <div class="kpi b"><div class="k c-pop">3.2<small>s</small></div><div class="v">Worst-case recovery</div><div class="d">Double-fail healed by INS/VIO pop-up.</div></div>
-      <div class="kpi b"><div class="k c-sky">0.0<small>s</small></div><div class="v">Slow-attack detection</div><div class="d">Contrastive prototype vs 9.5 s rules.</div></div>
       <div class="kpi b"><div class="k">225<small>g</small></div><div class="v">Hardware-agnostic pod</div><div class="d">MAVLink 2 / Ethernet into Morpheus Leitstand.</div></div>
     </div>
     <div class="roadmap b">
@@ -574,7 +539,7 @@
   </section>
 
   <!-- 10 · TEAM -->
-  <section class="slide" style="--glow: rgba(56,189,248,0.08)" data-notes="<ul><li><span class='g'>Nassim Soultana:</span> 3D Aerospace, 1550 nm FSOC / 1.9 GHz DECT NR+ mesh, Mie-scattering fog physics, INS/VIO Pop-Up &amp; 60 fps HUD.</li><li><span class='p'>Ilias Amir Soultana:</span> Contrastive Prototype AI Detector (0.0s vs 9.5s), Collaborative Fleet Learning, HMAC-SHA256 auth &amp; LLM Co-Pilot.</li><li><span class='o'>Sami Soultana:</span> 4-tier QoS Emergency Video Shedding (12 kbps C2 lock), 225 g SWaP, BNetzA compliance &amp; Morpheus Leitstand Ops.</li></ul>">
+  <section class="slide" style="--glow: rgba(56,189,248,0.08)" data-notes="<ul><li><span class='g'>Nassim Soultana:</span> 3D Aerospace, 1550 nm FSOC / 1.9 GHz DECT NR+ mesh, Mie-scattering fog physics, INS/VIO Pop-Up &amp; 60 fps HUD.</li><li><span class='p'>Ilias Amir Soultana:</span> Deterministic 2 Hz Python physics backend, HMAC-SHA256 message authentication &amp; rule-based jamming / spoofing detection.</li><li><span class='o'>Sami Soultana:</span> 4-tier QoS Emergency Video Shedding (12 kbps C2 lock), 225 g SWaP, BNetzA compliance &amp; Morpheus Leitstand Ops.</li></ul>">
     <div class="eyebrow">The team · DO-DATA-Hackathon 2026</div>
     <div class="title">Built by <span class="c-fsoc">engineers</span> who ship under fire.</div>
     <div class="team-grid">
@@ -600,16 +565,16 @@
           <div class="member-top">
             <div class="avatar">IS</div>
             <div>
-              <div class="member-role c-pop">AI Security &amp; Anomaly Detection</div>
+              <div class="member-role c-pop">Security &amp; Backend</div>
               <div class="member-name">Ilias Amir Soultana</div>
             </div>
           </div>
-          <p class="member-desc">Architected the deterministic 2 Hz Python physics &amp; HMAC-SHA256 zero-trust backend, per-drone Contrastive Prototype Detector (0.0 s slow-ramp detection vs 9.5 s rules), one-click online threat learning, and the LLM Security Co-Pilot.</p>
+          <p class="member-desc">Architected the deterministic 2 Hz Python physics &amp; HMAC-SHA256 zero-trust backend and the rule-based jamming and GNSS-spoofing detection.</p>
         </div>
         <div class="member-tags">
-          <span>Contrastive Prototypes</span>
           <span>HMAC-SHA256 Mesh Auth</span>
-          <span>LLM Security Co-Pilot</span>
+          <span>2 Hz Physics Engine</span>
+          <span>Rule-Based Detection</span>
         </div>
       </div>
       <div class="member-card m-dect b">
@@ -633,7 +598,7 @@
   </section>
 
   <!-- 11 · LIVE DEMO -->
-  <section class="slide s-demo" data-notes="<ul><li><b>Left-to-Right Demo Flow (Click Green Button → index.html):</b></li><li><b>1) Left + Center:</b> Show 10 drones → press <b>[J] Jamming</b> &amp; <b>[W] Dense Fog</b> → outer ring sheds video to 0% (C2 100%); inner purple core (<b>DR-03</b>) climbs 50→125 m (<b>POP-UP</b>) in 3.2s!</li><li><b>2) Right Bottom:</b> Click <b>[🎯 Coordinated RF+GNSS]</b> → DR-03 &amp; DR-07 turn yellow <em>UNEXPLAINED</em> → LLM explains in German → click <b>[✓ Confirm Threat]</b> → <b>Collaborative Fleet Learning</b> turns all 10 drones blue!</li></ul>">
+  <section class="slide s-demo" data-notes="<ul><li><b>Left-to-Right Demo Flow (Click Green Button → index.html):</b></li><li><b>1) Left + Center:</b> Show 10 drones → press <b>[J] Jamming</b> &amp; <b>[W] Dense Fog</b> → outer ring sheds video to 0% (C2 100%); inner purple core (<b>DR-03</b>) climbs 50→125 m (<b>POP-UP</b>) in 3.2s!</li><li><b>2) GPS Spoofing:</b> press <b>[G]</b> → INS/VIO cross-check rejects the fake fix; drones stay on their real orbit.</li></ul>">
     <div class="eyebrow">Live demo</div>
     <div class="title" style="font-size:120px">Let's break it. <span class="c-fsoc">Live.</span></div>
     <a class="launch" href="index.html">Open mission control <span>→ index.html</span></a>
@@ -641,7 +606,7 @@
       <div class="st"><div class="n">01</div><h4>2.4 GHz vs Hybrid</h4><p><span class="key">P</span><span class="key">J</span> Baseline collapses under jamming; hybrid holds 10/10.</p></div>
       <div class="st"><div class="n">02</div><h4>QoS &amp; Pop-Up</h4><p><span class="key">J</span> DR-07 pauses video (12 kbps C2); DR-03 climbs 50→125 m in 3.2 s.</p></div>
       <div class="st"><div class="n">03</div><h4>Dense fog physics</h4><p><span class="key">W</span> &gt;60 dB/km Mie scattering cuts long lasers; DECT NR+ holds 100 %.</p></div>
-      <div class="st"><div class="n">04</div><h4>Inspector &amp; Co-Pilot</h4><p>Click any drone for live 3D camera + CAD pod; test contrastive + LLM.</p></div>
+      <div class="st"><div class="n">04</div><h4>Drone inspector</h4><p>Click any drone for live 3D camera + CAD pod.</p></div>
     </div>
   </section>
 
